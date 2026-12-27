@@ -5,6 +5,7 @@ Line charts drawn with braille characters: each cell holds a 2 x 4 grid of dots
 from __future__ import annotations
 
 import math
+from collections.abc import Sequence
 from typing import Optional
 
 BRAILLE_BASE = 0x2800
@@ -139,7 +140,7 @@ def error_marks(errors: list[int], width: int) -> str:
 SPARK_BARS = "▁▂▃▄▅▆▇█"
 
 
-def sparkline(values: list[float]) -> str:
+def sparkline(values: Sequence[float]) -> str:
     """
     One bar per value, scaled from zero to the highest value
     """

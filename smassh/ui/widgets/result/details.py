@@ -9,18 +9,20 @@ from smassh.src.analysis import WordBreakdown
 from smassh.src.chart import sparkline
 from smassh.src.history import HistorySummary
 
+DETAILS_HEIGHT = 3
+
 
 class WordList(Static):
     """
     Words worth practising: the slowest and the most mistyped ones
     """
 
-    DEFAULT_CSS = """
-    WordList {
+    DEFAULT_CSS = f"""
+    WordList {{
         width: 1fr;
-        height: 3;
+        height: {DETAILS_HEIGHT};
         padding: 0 2;
-    }
+    }}
     """
 
     COMPONENT_CLASSES: ClassVar[set[str]] = {"--title", "--word", "--count"}
@@ -59,13 +61,13 @@ class RecentTrend(Static):
     Speed of recent passing tests of the same mode, ending with this one if it passed
     """
 
-    DEFAULT_CSS = """
-    RecentTrend {
+    DEFAULT_CSS = f"""
+    RecentTrend {{
         width: 1fr;
-        height: 3;
+        height: {DETAILS_HEIGHT};
         padding: 0 2;
         text-align: right;
-    }
+    }}
     """
 
     COMPONENT_CLASSES: ClassVar[set[str]] = {"--title", "--past", "--now"}

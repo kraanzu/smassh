@@ -7,7 +7,7 @@ from textual.app import ComposeResult
 from textual.widget import Widget
 from textual.widgets import Static
 
-from smassh.src.analysis import char_counts, consistency, per_second
+from smassh.src.analysis import Second, char_counts, consistency
 from smassh.src.stats_tracker import StatsTracker
 
 
@@ -65,16 +65,14 @@ class StatRow(Widget):
         yield StatItem("time", "How long the test took", id="time")
         yield StatItem("characters", "correct / incorrect / backspaced", id="chars")
 
-    def update_stats(self, stats: StatsTracker) -> None:
-        steadiness = consistency(
-            [second.raw for second in per_second(stats.checkpoints)]
-        )
+    def update_stats(self, stats: StatsTracker, seconds: list[Second]) -> None:
+        steadiness = consistency([second.raw for second in seconds])
         counts = char_counts(stats.checkpoints)
 
         values = {
             "raw": str(stats.raw_wpm),
             "consistency": "-" if steadiness is None else f"{steadiness}%",
-            "time": format_duration(stats.elapsed_time),
+            "time": format_duration(stats.elapsed_time if stats.start_time else 0),
             "chars": f"{counts.correct}/{counts.incorrect}/{counts.backspaced}",
         }
 

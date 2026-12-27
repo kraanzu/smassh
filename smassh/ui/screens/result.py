@@ -20,6 +20,7 @@ from smassh.ui.widgets.result import (
     next_test,
     repeat_test,
 )
+from smassh.ui.widgets.result.details import DETAILS_HEIGHT
 from smassh.ui.widgets.typing.space import Space
 from smassh.ui.widgets.typing.ticker import Ticker
 
@@ -71,8 +72,8 @@ class ResultScreen(BaseWindow):
 
     # rows (with margins) each part needs; parts hide when the screen is shorter
     CORE_ROWS = 14  # header, big numbers, stat row and action strip
-    GRAPH_ROWS = 12
-    DETAILS_ROWS = 4
+    GRAPH_ROWS = WpmGraph.HEIGHT + 1  # each section has a one-row bottom margin
+    DETAILS_ROWS = DETAILS_HEIGHT + 1
     # below this width the trend column hides and the word list takes the row
     TREND_MIN_WIDTH = 100
 
@@ -101,8 +102,9 @@ class ResultScreen(BaseWindow):
         self.query_one(ResultHeader).show(failed, reason)
         summary = data_parser.summary()
         self.query_one(ValueContainer).update_stats(stats, failed, summary)
-        self.query_one(StatRow).update_stats(stats)
-        self.query_one(WpmGraph).show(per_second(stats.checkpoints))
+        seconds = per_second(stats.checkpoints)
+        self.query_one(StatRow).update_stats(stats, seconds)
+        self.query_one(WpmGraph).show(seconds)
         self.query_one(WordList).show(word_breakdown(paragraph, stats.checkpoints))
         self.query_one(RecentTrend).show(summary, stats.wpm, failed)
         self.fit_to_size()

@@ -18,10 +18,12 @@ class WpmGraph(Widget):
     Rows: error marks, the chart, second labels and a legend
     """
 
+    HEIGHT = CHART_ROWS + 3
+
     DEFAULT_CSS = f"""
     WpmGraph {{
         width: 100%;
-        height: {CHART_ROWS + 3};
+        height: {HEIGHT};
     }}
     """
 
@@ -41,7 +43,6 @@ class WpmGraph(Widget):
 
     def show(self, seconds: list[Second]) -> None:
         self.seconds = seconds
-        self.display = self.has_data
         self.refresh()
 
     def render(self) -> RenderableType:
