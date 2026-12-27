@@ -5,7 +5,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## Unreleased
+## 3.3.0
 
 ### Added
 
@@ -13,6 +13,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Keyboard shortcuts on the result screen: `tab` / `enter` for the next test and `r` to repeat it
 - Failed tests show a `FAILED` badge with the reason
 - Consistency and character counts are saved with each test
+
+### Changed
+
+- Update dependencies
 
 ### Fixed
 
