@@ -7,20 +7,21 @@ from rich.text import Text
 from textual.widget import Widget
 
 from smassh.src.analysis import Second
-from smassh.src.chart import axis_max, error_marks, plot
+from smassh.src.chart import axis_max, error_marks, plot, x_labels
 
 CHART_ROWS = 8
 
 
 class WpmGraph(Widget):
     """
-    WPM and raw WPM for each second of the test, with marks where errors happened
+    WPM and raw WPM for each second of the test, with marks where errors happened.
+    Rows: error marks, the chart, second labels and a legend
     """
 
     DEFAULT_CSS = f"""
     WpmGraph {{
         width: 100%;
-        height: {CHART_ROWS + 2};
+        height: {CHART_ROWS + 3};
     }}
     """
 
@@ -84,7 +85,10 @@ class WpmGraph(Widget):
                 else:
                     text.append(char, line_styles[line])
 
-        start, end = "1s", f"{len(self.seconds)}s"
+        text.append("\n")
+        text.append(" " * gutter)
+        text.append(x_labels(len(self.seconds), width), axis_style)
+
         legend = Text.assemble(
             ("━", wpm_style),
             " wpm   ",
@@ -93,13 +97,8 @@ class WpmGraph(Widget):
             ("×", error_style),
             " errors",
         )
-        padding = max(width - len(start) - len(end) - legend.cell_len, 2)
         text.append("\n")
-        text.append(" " * gutter)
-        text.append(start, axis_style)
-        text.append(" " * (padding // 2))
+        text.append(" " * (gutter + max(width - legend.cell_len, 0) // 2))
         text.append_text(legend)
-        text.append(" " * (padding - padding // 2))
-        text.append(end, axis_style)
 
         return text

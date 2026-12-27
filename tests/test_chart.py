@@ -1,4 +1,4 @@
-from smassh.src.chart import axis_max, error_marks, plot, sparkline
+from smassh.src.chart import axis_max, error_marks, plot, sparkline, x_labels
 
 
 def chars(grid) -> list[str]:
@@ -62,3 +62,12 @@ def test_sparkline_scales_bars_from_zero_to_the_highest_value():
 def test_sparkline_of_nothing_is_empty():
     assert sparkline([]) == ""
     assert sparkline([0, 0]) == "▁▁"
+
+
+def test_x_labels_mark_each_second_when_there_is_room():
+    assert x_labels(3, width=20) == "1s        2s      3s"
+
+
+def test_x_labels_space_out_and_never_crowd_the_last_label():
+    # every 10s fits; 20s would run into 30s so it is left out
+    assert x_labels(30, width=20) == "1s    10s        30s"

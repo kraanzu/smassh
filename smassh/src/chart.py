@@ -80,6 +80,41 @@ def plot(
     ]
 
 
+LABEL_STEPS = (1, 2, 5, 10, 15, 20, 30, 60, 120, 300, 600)
+MIN_LABEL_SPACING = 6  # columns from one label to the next
+LABEL_GAP = 2  # blank columns kept between labels
+
+
+def x_labels(count: int, width: int) -> str:
+    """
+    Second labels ("1s", "10s", ...) under a chart of `count` seconds, `width` cells wide
+    """
+
+    row = [" "] * width
+    columns_per_second = width / max(count - 1, 1)
+    step = next(
+        (s for s in LABEL_STEPS if s * columns_per_second >= MIN_LABEL_SPACING),
+        LABEL_STEPS[-1],
+    )
+
+    last = f"{count}s"
+    last_start = width - len(last)
+    taken_until = 0  # first column free for the next label
+
+    for second in [1, *range(step, count, step)]:
+        label = f"{second}s"
+        start = _x_pixel(second - 1, count, width * 2) // 2
+        end = start + len(label)
+        if start < taken_until or end + LABEL_GAP > last_start:
+            continue
+
+        row[start:end] = label
+        taken_until = max(end + LABEL_GAP, start + MIN_LABEL_SPACING)
+
+    row[last_start:] = last
+    return "".join(row)
+
+
 def axis_max(peak: float) -> int:
     """
     Top of the y axis: the peak rounded up to a multiple of ten

@@ -71,7 +71,7 @@ class ResultScreen(BaseWindow):
 
     # rows (with margins) each part needs; parts hide when the screen is shorter
     CORE_ROWS = 14  # header, big numbers, stat row and action strip
-    GRAPH_ROWS = 11
+    GRAPH_ROWS = 12
     DETAILS_ROWS = 4
     # below this width the trend column hides and the word list takes the row
     TREND_MIN_WIDTH = 100
