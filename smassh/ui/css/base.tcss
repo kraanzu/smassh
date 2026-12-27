@@ -203,6 +203,24 @@ Delta {
   }
 }
 
+WpmGraph {
+  .--wpm {
+    color: $main-color;
+  }
+
+  .--raw {
+    color: $sub-color;
+  }
+
+  .--error {
+    color: $error-color;
+  }
+
+  .--axis {
+    color: $sub-color;
+  }
+}
+
 StatItem {
   color: $sub-color;
 
