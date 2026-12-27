@@ -100,6 +100,10 @@ class CharCounts:
 
 
 def char_counts(checkpoints: list[CheckPoint]) -> CharCounts:
+    """
+    Count correct and incorrect key presses, and the characters deleted
+    """
+
     correct = incorrect = backspaced = 0
     position = 0
 
@@ -155,6 +159,12 @@ def _word_index(paragraph: str) -> tuple[list[_WordAttempt], list[int | None]]:
 def word_breakdown(
     paragraph: str, checkpoints: list[CheckPoint], top: int = 3
 ) -> WordBreakdown:
+    """
+    The `top` slowest and most mistyped words of `paragraph`. Speed is measured
+    from the first to the last letter of a finished word, so one-letter words
+    are skipped; every wrong key counts as a mistake, even if it was corrected.
+    """
+
     words, owner = _word_index(paragraph)
 
     for checkpoint in checkpoints:

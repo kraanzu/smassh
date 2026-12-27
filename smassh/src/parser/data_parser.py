@@ -75,6 +75,10 @@ class DataParser(Parser):
         return list(filter(same_mode, self.get("data")))
 
     def summary(self) -> HistorySummary:
+        """
+        How earlier tests of the current mode and count went
+        """
+
         return summarize(self.current_mode_tests())
 
 

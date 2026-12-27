@@ -11,11 +11,19 @@ from smassh.ui.widgets import Space
 
 
 def next_test(widget: Widget) -> None:
+    """
+    Start a test with a new paragraph
+    """
+
     widget.screen.query_one(Space).reset()
     widget.post_message(SetScreen("typing"))
 
 
 def repeat_test(widget: Widget) -> None:
+    """
+    Start the same paragraph again
+    """
+
     widget.screen.query_one(Space).restart(force=True)
     widget.post_message(SetScreen("typing"))
 

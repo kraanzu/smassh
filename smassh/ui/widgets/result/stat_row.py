@@ -12,6 +12,10 @@ from smassh.src.stats_tracker import StatsTracker
 
 
 def format_duration(seconds: float) -> str:
+    """
+    "18.4s" under a minute, "2m 05s" from then on
+    """
+
     if seconds < 60:
         return f"{seconds:.1f}s"
 
