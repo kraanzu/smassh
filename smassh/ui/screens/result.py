@@ -10,6 +10,7 @@ from smassh.ui.widgets import BaseWindow
 from smassh.ui.widgets.result import (
     ResultHeader,
     ResultStrip,
+    StatRow,
     ValueContainer,
     next_test,
     repeat_test,
@@ -57,6 +58,7 @@ class ResultScreen(BaseWindow):
         with ResultBody():
             yield ResultHeader()
             yield ValueContainer()
+            yield StatRow()
             yield ResultStrip()
 
     def set_results(
@@ -66,6 +68,7 @@ class ResultScreen(BaseWindow):
         self.shown_at = monotonic()
         self.query_one(ResultHeader).show(failed, reason)
         self.query_one(ValueContainer).update_stats(stats, failed)
+        self.query_one(StatRow).update_stats(stats)
 
     async def handle_key(self, event: events.Key) -> bool:
         if monotonic() - self.shown_at < self.KEY_GUARD_SECONDS:

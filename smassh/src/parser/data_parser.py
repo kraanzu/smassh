@@ -3,6 +3,7 @@ from typing import Any, ClassVar
 
 import platformdirs
 
+from smassh.src.analysis import char_counts, consistency, per_second
 from smassh.src.history import HistorySummary, summarize
 from smassh.src.parser.config_parser import settings
 from smassh.src.stats_tracker import StatsTracker
@@ -41,6 +42,7 @@ class DataParser(Parser):
         start = stats.start_time or 0
         end = stats.end_time or 0
         elapsed = end - start
+        counts = char_counts(stats.checkpoints)
 
         return {
             "mode": mode,
@@ -50,6 +52,12 @@ class DataParser(Parser):
             "wpm": stats.wpm,
             "raw_wpm": stats.raw_wpm,
             "accuracy": stats.accuracy,
+            "consistency": consistency(
+                [second.raw for second in per_second(stats.checkpoints)]
+            ),
+            "correct_chars": counts.correct,
+            "incorrect_chars": counts.incorrect,
+            "backspaced_chars": counts.backspaced,
         }
 
     def add_stats(self, stats: StatsTracker, failed: bool) -> None:
