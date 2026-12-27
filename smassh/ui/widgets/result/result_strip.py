@@ -50,7 +50,7 @@ class ResultStripItem(Label):
 class NextTest(ResultStripItem):
     icon = ""
     help = "Next test"
-    keys = "tab"
+    keys = "tab · enter"
 
     def on_click(self, _) -> None:
         next_test(self)
