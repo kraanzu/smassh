@@ -21,9 +21,14 @@ class ShowResults(Message):
     """
 
     def __init__(
-        self, stats: StatsTracker, failed: bool = False, reason: str | None = None
+        self,
+        stats: StatsTracker,
+        paragraph: str,
+        failed: bool = False,
+        reason: str | None = None,
     ) -> None:
         super().__init__()
         self.stats = stats
+        self.paragraph = paragraph  # the text the test asked for
         self.failed = failed
         self.reason = reason  # why the test failed, if it did

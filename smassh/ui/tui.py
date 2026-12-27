@@ -70,7 +70,7 @@ class MainScreen(Screen):
 
         self.query_one(ContentSwitcher).current = "result"
         self.query_one(ResultScreen).set_results(
-            event.stats, event.failed, event.reason
+            event.stats, event.paragraph, event.failed, event.reason
         )
 
         data_parser.add_stats(event.stats, event.failed)

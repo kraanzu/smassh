@@ -1,3 +1,4 @@
+from .details import WordList
 from .graph import WpmGraph
 from .header import ResultHeader
 from .result_strip import NextTest, RepeatTest, ResultStrip, next_test, repeat_test
@@ -15,6 +16,7 @@ __all__ = [
     "Value",
     "ValueContainer",
     "ValueLabel",
+    "WordList",
     "WpmGraph",
     "next_test",
     "repeat_test",

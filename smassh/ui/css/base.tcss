@@ -221,6 +221,20 @@ WpmGraph {
   }
 }
 
+WordList {
+  .--title {
+    color: $sub-color;
+  }
+
+  .--word {
+    color: $text-color;
+  }
+
+  .--count {
+    color: $main-color;
+  }
+}
+
 StatItem {
   color: $sub-color;
 

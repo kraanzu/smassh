@@ -3,9 +3,9 @@ from __future__ import annotations
 from time import monotonic
 
 from textual.app import ComposeResult, events
-from textual.containers import Vertical
+from textual.containers import Horizontal, Vertical
 
-from smassh.src.analysis import per_second
+from smassh.src.analysis import per_second, word_breakdown
 from smassh.src.stats_tracker import StatsTracker
 from smassh.ui.widgets import BaseWindow
 from smassh.ui.widgets.result import (
@@ -13,6 +13,7 @@ from smassh.ui.widgets.result import (
     ResultStrip,
     StatRow,
     ValueContainer,
+    WordList,
     WpmGraph,
     next_test,
     repeat_test,
@@ -35,6 +36,18 @@ class ResultBody(Vertical):
 
     ResultBody > * {
         margin-bottom: 1;
+    }
+    """
+
+
+class ResultDetails(Horizontal):
+    """
+    Bottom row of the results, split into columns
+    """
+
+    DEFAULT_CSS = """
+    ResultDetails {
+        height: auto;
     }
     """
 
@@ -62,10 +75,16 @@ class ResultScreen(BaseWindow):
             yield ValueContainer()
             yield StatRow()
             yield WpmGraph()
+            with ResultDetails():
+                yield WordList()
             yield ResultStrip()
 
     def set_results(
-        self, stats: StatsTracker, failed: bool = False, reason: str | None = None
+        self,
+        stats: StatsTracker,
+        paragraph: str,
+        failed: bool = False,
+        reason: str | None = None,
     ) -> None:
         self.stats = stats
         self.shown_at = monotonic()
@@ -73,6 +92,7 @@ class ResultScreen(BaseWindow):
         self.query_one(ValueContainer).update_stats(stats, failed)
         self.query_one(StatRow).update_stats(stats)
         self.query_one(WpmGraph).show(per_second(stats.checkpoints))
+        self.query_one(WordList).show(word_breakdown(paragraph, stats.checkpoints))
 
     async def handle_key(self, event: events.Key) -> bool:
         if monotonic() - self.shown_at < self.KEY_GUARD_SECONDS:

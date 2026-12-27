@@ -195,7 +195,9 @@ class Space(Static):
                 )
 
     def finish_typing(self, fail: bool = True, reason: str | None = None) -> None:
-        self.screen.post_message(ShowResults(self.tracker.stats, fail, reason))
+        self.screen.post_message(
+            ShowResults(self.tracker.stats, self.tracker.paragraph, fail, reason)
+        )
 
     def reset(self) -> None:
         mode = settings.get("mode")
