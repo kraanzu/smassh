@@ -1,9 +1,16 @@
-from textual.app import ComposeResult
+from time import monotonic
+
+from textual.app import ComposeResult, events
 from textual.containers import Vertical
 
 from smassh.src.stats_tracker import StatsTracker
 from smassh.ui.widgets import BaseWindow
-from smassh.ui.widgets.result import ResultStrip, ValueContainer
+from smassh.ui.widgets.result import (
+    ResultStrip,
+    ValueContainer,
+    next_test,
+    repeat_test,
+)
 from smassh.ui.widgets.typing.space import Space
 from smassh.ui.widgets.typing.ticker import Ticker
 
@@ -38,6 +45,11 @@ class ResultScreen(BaseWindow):
     }
     """
 
+    # keys pressed this soon after the results appear were meant for the test
+    KEY_GUARD_SECONDS = 0.3
+
+    shown_at = 0.0
+
     def compose(self) -> ComposeResult:
         with ResultBody():
             yield ValueContainer()
@@ -45,7 +57,22 @@ class ResultScreen(BaseWindow):
 
     def set_results(self, stats: StatsTracker, failed: bool = False) -> None:
         self.stats = stats
+        self.shown_at = monotonic()
         self.query_one(ValueContainer).update_stats(stats, failed)
+
+    async def handle_key(self, event: events.Key) -> bool:
+        if monotonic() - self.shown_at < self.KEY_GUARD_SECONDS:
+            return True
+
+        if event.key in ("tab", "enter"):
+            next_test(self)
+            return True
+
+        if event.key == "r":
+            repeat_test(self)
+            return True
+
+        return await super().handle_key(event)
 
     def on_hide(self) -> None:
         space = self.screen.query_one(Space)

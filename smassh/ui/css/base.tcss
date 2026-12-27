@@ -169,6 +169,12 @@ Table {
   }
 }
 
+ResultStripItem {
+  .--key {
+    color: $main-color;
+  }
+}
+
 ValueLabel {
   .--personal-best {
     color: $main-color;
