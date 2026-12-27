@@ -1,32 +1,27 @@
 from textual.app import ComposeResult
-from textual.containers import Container
-from textual.widgets import Static
+from textual.containers import Vertical
 
 from smassh.src.stats_tracker import StatsTracker
 from smassh.ui.widgets import BaseWindow
-from smassh.ui.widgets.result import ResultStrip, Value, ValueContainer
+from smassh.ui.widgets.result import ResultStrip, ValueContainer
 from smassh.ui.widgets.typing.space import Space
 from smassh.ui.widgets.typing.ticker import Ticker
 
 
-class AutoVertical(Static):
-    DEFAULT_CSS = """
-    AutoVertical {
-        margin: 1;
-        height: auto;
-        width: auto;
-        background: red;
-    }
+class ResultBody(Vertical):
+    """
+    Column holding the result sections, stacked top to bottom
     """
 
-
-class AutoHorizontal(Static):
     DEFAULT_CSS = """
-    AutoVertical {
-        layout: horizontal;
-        margin: 1;
+    ResultBody {
+        width: 90%;
+        max-width: 110;
         height: auto;
-        width: auto;
+    }
+
+    ResultBody > * {
+        margin-bottom: 1;
     }
     """
 
@@ -39,23 +34,14 @@ class ResultScreen(BaseWindow):
 
     DEFAULT_CSS = """
     ResultScreen {
-        layout: grid;
-        grid-size: 1 4;
-        grid-rows: 1fr auto 1 1fr;
         align: center middle;
     }
     """
 
-    def __init__(self, **kwargs) -> None:
-        super().__init__(**kwargs)
-        self.wpm = Value()
-        self.accuracy = Value()
-
     def compose(self) -> ComposeResult:
-        yield Container()
-        yield ValueContainer()
-        yield ResultStrip()
-        yield Container()
+        with ResultBody():
+            yield ValueContainer()
+            yield ResultStrip()
 
     def set_results(self, stats: StatsTracker) -> None:
         self.stats = stats
