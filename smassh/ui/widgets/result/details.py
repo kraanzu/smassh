@@ -56,7 +56,7 @@ class WordList(Static):
 
 class RecentTrend(Static):
     """
-    Speed of recent passing tests of the same mode, ending with this one
+    Speed of recent passing tests of the same mode, ending with this one if it passed
     """
 
     DEFAULT_CSS = """
@@ -68,7 +68,7 @@ class RecentTrend(Static):
     }
     """
 
-    COMPONENT_CLASSES: ClassVar[set[str]] = {"--title", "--past", "--now", "--failed"}
+    COMPONENT_CLASSES: ClassVar[set[str]] = {"--title", "--past", "--now"}
 
     def show(self, summary: HistorySummary, wpm: int, failed: bool) -> None:
         title_style = self.get_component_rich_style("--title")
@@ -81,15 +81,26 @@ class RecentTrend(Static):
             )
             return
 
-        bars = sparkline([*summary.recent_wpm, wpm])
-        now_style = self.get_component_rich_style("--failed" if failed else "--now")
+        past_style = self.get_component_rich_style("--past")
+        count = len(summary.recent_wpm)
+
+        if failed:  # a failed run stays out of the trend
+            title = f"last {count} tests"
+            bars = Text(sparkline(summary.recent_wpm), past_style)
+        else:
+            title = f"last {count} tests + this one"
+            spark = sparkline([*summary.recent_wpm, wpm])
+            bars = Text.assemble(
+                (spark[:-1], past_style),
+                " ",
+                (spark[-1], self.get_component_rich_style("--now")),
+            )
+
         self.update(
             Text.assemble(
-                (f"last {len(summary.recent_wpm)} tests + this one", title_style),
+                (title, title_style),
                 "\n",
-                (bars[:-1], self.get_component_rich_style("--past")),
-                " ",
-                (bars[-1], now_style),
+                bars,
                 "\n",
                 (f"avg {summary.avg_wpm} · best {summary.best_wpm} wpm", title_style),
             )

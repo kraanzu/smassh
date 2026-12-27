@@ -246,10 +246,6 @@ RecentTrend {
   .--now {
     color: $main-color;
   }
-
-  .--failed {
-    color: $error-color;
-  }
 }
 
 StatItem {
