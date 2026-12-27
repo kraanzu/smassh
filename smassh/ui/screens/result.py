@@ -69,6 +69,13 @@ class ResultScreen(BaseWindow):
     # keys pressed this soon after the results appear were meant for the test
     KEY_GUARD_SECONDS = 0.3
 
+    # rows (with margins) each part needs; parts hide when the screen is shorter
+    CORE_ROWS = 14  # header, big numbers, stat row and action strip
+    GRAPH_ROWS = 11
+    DETAILS_ROWS = 4
+    # below this width the trend column hides and the word list takes the row
+    TREND_MIN_WIDTH = 100
+
     shown_at = 0.0
 
     def compose(self) -> ComposeResult:
@@ -98,6 +105,23 @@ class ResultScreen(BaseWindow):
         self.query_one(WpmGraph).show(per_second(stats.checkpoints))
         self.query_one(WordList).show(word_breakdown(paragraph, stats.checkpoints))
         self.query_one(RecentTrend).show(summary, stats.wpm, failed)
+        self.fit_to_size()
+
+    def fit_to_size(self) -> None:
+        """
+        Hide the least important parts first when the screen is small
+        """
+
+        width, height = self.size
+        self.query_one(ResultDetails).display = (
+            height >= self.CORE_ROWS + self.GRAPH_ROWS + self.DETAILS_ROWS
+        )
+        self.query_one(RecentTrend).display = width >= self.TREND_MIN_WIDTH
+        graph = self.query_one(WpmGraph)
+        graph.display = graph.has_data and height >= self.CORE_ROWS + self.GRAPH_ROWS
+
+    def on_resize(self) -> None:
+        self.fit_to_size()
 
     async def handle_key(self, event: events.Key) -> bool:
         if monotonic() - self.shown_at < self.KEY_GUARD_SECONDS:

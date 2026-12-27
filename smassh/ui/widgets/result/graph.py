@@ -30,13 +30,21 @@ class WpmGraph(Widget):
         super().__init__(**kwargs)
         self.seconds: list[Second] = []
 
+    @property
+    def has_data(self) -> bool:
+        """
+        Tests shorter than two seconds have too little to draw
+        """
+
+        return len(self.seconds) >= 2
+
     def show(self, seconds: list[Second]) -> None:
         self.seconds = seconds
-        self.display = len(seconds) >= 2
+        self.display = self.has_data
         self.refresh()
 
     def render(self) -> RenderableType:
-        if len(self.seconds) < 2:
+        if not self.has_data:
             return ""
 
         wpm_style = self.get_component_rich_style("--wpm")
