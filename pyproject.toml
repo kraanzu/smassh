@@ -1,6 +1,6 @@
 [project]
 name = "smassh"
-version = "3.2.1"
+version = "3.3.0"
 description = "A TUI based typing application"
 readme = "README.md"
 license = { text = "GPL v3" }
@@ -24,7 +24,8 @@ smassh = "smassh.__main__:main"
 [dependency-groups]
 dev = [
     "pre-commit>=2.17.0",
-    "ruff>=0.17.1",
+    "pytest>=8.4.2",
+    "ruff>=0.17.8",
     "textual-dev>=1.6.1",
 ]
 

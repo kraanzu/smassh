@@ -1,6 +1,6 @@
 import click
 
-PKG_VERSION = "3.2.1"
+PKG_VERSION = "3.3.0"
 
 
 @click.group(

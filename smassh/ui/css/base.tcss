@@ -169,6 +169,100 @@ Table {
   }
 }
 
+ResultHeader {
+  color: $sub-color;
+
+  .--failed-badge {
+    background: $error-color;
+    color: $bg-color;
+    text-style: bold;
+  }
+
+  .--failed-reason {
+    color: $error-color;
+  }
+}
+
+ValueContainer.failed Value {
+  color: $error-color;
+}
+
+Delta {
+  color: $sub-color;
+
+  .--up {
+    color: $main-color;
+  }
+
+  .--down {
+    color: $error-color;
+  }
+
+  .--same {
+    color: $text-color;
+  }
+}
+
+WpmGraph {
+  .--wpm {
+    color: $main-color;
+  }
+
+  .--raw {
+    color: $sub-color;
+  }
+
+  .--error {
+    color: $error-color;
+  }
+
+  .--axis {
+    color: $sub-color;
+  }
+}
+
+WordList {
+  .--title {
+    color: $sub-color;
+  }
+
+  .--word {
+    color: $text-color;
+  }
+
+  .--count {
+    color: $main-color;
+  }
+}
+
+RecentTrend {
+  color: $sub-color;
+
+  .--title,
+  .--past {
+    color: $sub-color;
+  }
+
+  .--now {
+    color: $main-color;
+  }
+}
+
+StatItem {
+  color: $sub-color;
+
+  .--value {
+    color: $text-color;
+    text-style: bold;
+  }
+}
+
+ResultStripItem {
+  .--key {
+    color: $main-color;
+  }
+}
+
 ValueLabel {
   .--personal-best {
     color: $main-color;

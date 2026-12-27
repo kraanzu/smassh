@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from bisect import bisect_right
 from typing import ClassVar
 
@@ -15,7 +17,7 @@ from smassh.ui.widgets.typing.ticker import Ticker
 
 
 def caret(func):
-    def wrapper(space: "Space") -> Text:
+    def wrapper(space: Space) -> Text:
         renderable: Text = func(space).copy()
         setting = settings.get("caret_style")
         pos = space.tracker.cursor_pos
@@ -37,7 +39,7 @@ def caret(func):
 
 
 def tab_reset(func):
-    def wrapper(space: "Space", key: str) -> None:
+    def wrapper(space: Space, key: str) -> None:
         if key == "tab" and settings.get("tab_reset"):
             return space.restart()
 
@@ -47,7 +49,7 @@ def tab_reset(func):
 
 
 def toggle_settings(func):
-    def wrapper(space: "Space", key: str) -> None:
+    def wrapper(space: Space, key: str) -> None:
         config_changed = False
 
         if key == "ctrl+n":
@@ -70,7 +72,7 @@ def toggle_settings(func):
 
 
 def cursor_buddy(func):
-    def wrapper(space: "Space") -> RenderableType:
+    def wrapper(space: Space) -> RenderableType:
         wpm = settings.get("cursor_buddy_speed")
         res = func(space)
 
@@ -90,7 +92,7 @@ def cursor_buddy(func):
 
 
 def blind_mode(func):
-    def wrapper(space: "Space", *args, **kwargs) -> Style:
+    def wrapper(space: Space, *args, **kwargs) -> Style:
         if settings.get("blind_mode") == "on":
             return space.get_component_rich_style("--blind-match")
 
@@ -102,7 +104,7 @@ def blind_mode(func):
 def incorrect_spaces(func):
     INCORRECT_SPACE_CHARACTER = "░"
 
-    def wrapper(space: "Space") -> RenderableType:
+    def wrapper(space: Space) -> RenderableType:
         text: Text = func(space)
         incorrect_style = space.get_match_style(False)
 
@@ -178,20 +180,24 @@ class Space(Static):
         if min_speed := settings.get("min_speed"):
             wpm = self.tracker.stats.wpm
             if wpm < min_speed:
-                return self.finish_typing()
+                return self.finish_typing(reason=f"speed fell below {min_speed} wpm")
 
         if min_accuracy := settings.get("min_accuracy"):
             accuracy = self.tracker.stats.accuracy
             if accuracy < min_accuracy:
-                return self.finish_typing()
+                return self.finish_typing(reason=f"accuracy fell below {min_accuracy}%")
 
         if min_burst := settings.get("min_burst"):
             burst = self.tracker.stats.last_word_wpm
             if burst < min_burst:
-                return self.finish_typing()
+                return self.finish_typing(
+                    reason=f"word speed fell below {min_burst} wpm"
+                )
 
-    def finish_typing(self, fail: bool = True) -> None:
-        self.screen.post_message(ShowResults(self.tracker.stats, fail))
+    def finish_typing(self, fail: bool = True, reason: str | None = None) -> None:
+        self.screen.post_message(
+            ShowResults(self.tracker.stats, self.tracker.paragraph, fail, reason)
+        )
 
     def reset(self) -> None:
         mode = settings.get("mode")
