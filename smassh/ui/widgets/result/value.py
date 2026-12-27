@@ -6,8 +6,9 @@ from rich.console import RenderableType
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.widget import Widget
-from textual.widgets import Digits, Static
+from textual.widgets import Static
 
+from smassh.src.big_digits import big_digits
 from smassh.src.history import HistorySummary
 from smassh.src.stats_tracker import StatsTracker
 
@@ -54,18 +55,21 @@ class AutoVertical(Widget):
     """
 
 
-class Value(Digits, Static):
+class Value(Static):
     """
-    Widget to show result values in larger font size
+    Widget to show result values in a large, thick font
     """
 
     DEFAULT_CSS = """
     Value {
-        height: auto;
+        height: 3;
         width: 100%;
         text-align: center;
     }
     """
+
+    def show_number(self, number: int) -> None:
+        self.update("\n".join(big_digits(str(number))))
 
 
 class Delta(Static):
@@ -146,8 +150,8 @@ class ValueContainer(Static):
             acc_delta.compare(stats.accuracy, None, None)
 
         self.set_class(failed, "failed")
-        self.wpm.update(str(stats.wpm))
-        self.accuracy.update(str(stats.accuracy))
+        self.wpm.show_number(stats.wpm)
+        self.accuracy.show_number(stats.accuracy)
 
     def compose(self) -> ComposeResult:
         with AutoVertical():
