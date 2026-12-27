@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from time import monotonic
 
 from textual.app import ComposeResult, events
@@ -6,6 +8,7 @@ from textual.containers import Vertical
 from smassh.src.stats_tracker import StatsTracker
 from smassh.ui.widgets import BaseWindow
 from smassh.ui.widgets.result import (
+    ResultHeader,
     ResultStrip,
     ValueContainer,
     next_test,
@@ -52,12 +55,16 @@ class ResultScreen(BaseWindow):
 
     def compose(self) -> ComposeResult:
         with ResultBody():
+            yield ResultHeader()
             yield ValueContainer()
             yield ResultStrip()
 
-    def set_results(self, stats: StatsTracker, failed: bool = False) -> None:
+    def set_results(
+        self, stats: StatsTracker, failed: bool = False, reason: str | None = None
+    ) -> None:
         self.stats = stats
         self.shown_at = monotonic()
+        self.query_one(ResultHeader).show(failed, reason)
         self.query_one(ValueContainer).update_stats(stats, failed)
 
     async def handle_key(self, event: events.Key) -> bool:

@@ -95,6 +95,7 @@ class ValueContainer(Static):
         acc_label = self.query_one("#acc_label", expect_type=ValueLabel)
         acc_label.set_best(summary.beats_best_accuracy(stats.accuracy, failed))
 
+        self.set_class(failed, "failed")
         self.wpm.update(str(stats.wpm))
         self.accuracy.update(str(stats.accuracy))
 

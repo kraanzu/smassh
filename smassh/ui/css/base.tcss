@@ -169,6 +169,24 @@ Table {
   }
 }
 
+ResultHeader {
+  color: $sub-color;
+
+  .--failed-badge {
+    background: $error-color;
+    color: $bg-color;
+    text-style: bold;
+  }
+
+  .--failed-reason {
+    color: $error-color;
+  }
+}
+
+ValueContainer.failed Value {
+  color: $error-color;
+}
+
 ResultStripItem {
   .--key {
     color: $main-color;

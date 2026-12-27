@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from textual.message import Message
 
 from smassh.src import StatsTracker
@@ -18,7 +20,10 @@ class ShowResults(Message):
     Emitted when the typing is finished
     """
 
-    def __init__(self, stats: StatsTracker, failed: bool = False) -> None:
+    def __init__(
+        self, stats: StatsTracker, failed: bool = False, reason: str | None = None
+    ) -> None:
         super().__init__()
         self.stats = stats
         self.failed = failed
+        self.reason = reason  # why the test failed, if it did
