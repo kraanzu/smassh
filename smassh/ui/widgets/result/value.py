@@ -146,8 +146,8 @@ class ValueContainer(Static):
                 stats.accuracy, summary.best_accuracy, summary.avg_accuracy
             )
         else:
-            wpm_delta.update("first test in this mode")
-            acc_delta.compare(stats.accuracy, None, None)
+            for delta in (wpm_delta, acc_delta):
+                delta.update("first test in this mode")
 
         self.set_class(failed, "failed")
         self.wpm.show_number(stats.wpm)
