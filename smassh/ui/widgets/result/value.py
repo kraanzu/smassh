@@ -7,6 +7,7 @@ from textual.widget import Widget
 from textual.widgets import Digits, Static
 
 from smassh.src.parser import data_parser
+from smassh.src.stats_tracker import StatsTracker
 
 
 class ValueLabel(Widget):
@@ -85,12 +86,14 @@ class ValueContainer(Static):
         self.wpm = Value()
         self.accuracy = Value()
 
-    def update_stats(self, stats) -> None:
+    def update_stats(self, stats: StatsTracker, failed: bool) -> None:
+        summary = data_parser.summary()
+
         wpm_label = self.query_one("#wpm_label", expect_type=ValueLabel)
-        wpm_label.set_best(data_parser.is_highest_wpm(stats.wpm))
+        wpm_label.set_best(summary.beats_best_wpm(stats.wpm, failed))
 
         acc_label = self.query_one("#acc_label", expect_type=ValueLabel)
-        acc_label.set_best(data_parser.is_highest_accuracy(stats.accuracy))
+        acc_label.set_best(summary.beats_best_accuracy(stats.accuracy, failed))
 
         self.wpm.update(str(stats.wpm))
         self.accuracy.update(str(stats.accuracy))

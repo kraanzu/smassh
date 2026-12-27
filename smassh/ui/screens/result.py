@@ -43,9 +43,9 @@ class ResultScreen(BaseWindow):
             yield ValueContainer()
             yield ResultStrip()
 
-    def set_results(self, stats: StatsTracker) -> None:
+    def set_results(self, stats: StatsTracker, failed: bool = False) -> None:
         self.stats = stats
-        self.query_one(ValueContainer).update_stats(stats)
+        self.query_one(ValueContainer).update_stats(stats, failed)
 
     def on_hide(self) -> None:
         space = self.screen.query_one(Space)

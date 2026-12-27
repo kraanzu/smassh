@@ -3,6 +3,7 @@ from typing import Any, ClassVar
 
 import platformdirs
 
+from smassh.src.history import HistorySummary, summarize
 from smassh.src.parser.config_parser import settings
 from smassh.src.stats_tracker import StatsTracker
 
@@ -65,25 +66,8 @@ class DataParser(Parser):
 
         return list(filter(same_mode, self.get("data")))
 
-    def hightest_wpm(self) -> int:
-        tests = self.current_mode_tests()
-        if not tests:
-            return 0
-
-        return max(tests, key=lambda x: x["wpm"])["wpm"]
-
-    def hightest_accuracy(self) -> int:
-        tests = self.current_mode_tests()
-        if not tests:
-            return 0
-
-        return max(tests, key=lambda x: x["accuracy"])["accuracy"]
-
-    def is_highest_wpm(self, wpm: int) -> bool:
-        return wpm > self.hightest_wpm()
-
-    def is_highest_accuracy(self, accuracy: int) -> bool:
-        return accuracy > self.hightest_accuracy()
+    def summary(self) -> HistorySummary:
+        return summarize(self.current_mode_tests())
 
 
 data_parser = DataParser()
