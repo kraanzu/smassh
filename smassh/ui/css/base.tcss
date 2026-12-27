@@ -187,6 +187,22 @@ ValueContainer.failed Value {
   color: $error-color;
 }
 
+Delta {
+  color: $sub-color;
+
+  .--up {
+    color: $main-color;
+  }
+
+  .--down {
+    color: $error-color;
+  }
+
+  .--same {
+    color: $text-color;
+  }
+}
+
 StatItem {
   color: $sub-color;
 

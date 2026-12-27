@@ -1,3 +1,5 @@
+from __future__ import annotations
+
 from typing import ClassVar
 
 from rich.console import RenderableType
@@ -18,7 +20,8 @@ class ValueLabel(Widget):
     DEFAULT_CSS = """
     ValueLabel {
         height: auto;
-        width: auto;
+        width: 100%;
+        text-align: center;
     }
     """
 
@@ -46,7 +49,7 @@ class AutoVertical(Widget):
         layout: vertical;
         margin: 1;
         height: auto;
-        width: auto;
+        width: 30;  /* fits "-100 vs best · -100 vs avg" */
     }
     """
 
@@ -58,12 +61,48 @@ class Value(Digits, Static):
 
     DEFAULT_CSS = """
     Value {
-        margin: 0 2;
-        content-align: right middle;
         height: auto;
-        width: auto;
+        width: 100%;
+        text-align: center;
     }
     """
+
+
+class Delta(Static):
+    """
+    How a value compares with past tests, e.g. "+4 vs best · -2 vs avg"
+    """
+
+    DEFAULT_CSS = """
+    Delta {
+        height: 1;
+        width: 100%;
+        text-align: center;
+    }
+    """
+
+    COMPONENT_CLASSES: ClassVar[set[str]] = {"--up", "--down", "--same"}
+
+    def _change(self, value: int, past: int) -> Text:
+        diff = value - past
+        if diff > 0:
+            return Text(f"+{diff}", self.get_component_rich_style("--up"))
+        if diff < 0:
+            return Text(f"-{-diff}", self.get_component_rich_style("--down"))
+        return Text("±0", self.get_component_rich_style("--same"))
+
+    def compare(self, value: int, best: int | None, avg: int | None) -> None:
+        if best is None or avg is None:
+            return self.update("")
+
+        self.update(
+            Text.assemble(
+                self._change(value, best),
+                " vs best · ",
+                self._change(value, avg),
+                " vs avg",
+            )
+        )
 
 
 class ValueContainer(Static):
@@ -95,6 +134,17 @@ class ValueContainer(Static):
         acc_label = self.query_one("#acc_label", expect_type=ValueLabel)
         acc_label.set_best(summary.beats_best_accuracy(stats.accuracy, failed))
 
+        wpm_delta = self.query_one("#wpm_delta", expect_type=Delta)
+        acc_delta = self.query_one("#acc_delta", expect_type=Delta)
+        if summary.has_history:
+            wpm_delta.compare(stats.wpm, summary.best_wpm, summary.avg_wpm)
+            acc_delta.compare(
+                stats.accuracy, summary.best_accuracy, summary.avg_accuracy
+            )
+        else:
+            wpm_delta.update("first test in this mode")
+            acc_delta.compare(stats.accuracy, None, None)
+
         self.set_class(failed, "failed")
         self.wpm.update(str(stats.wpm))
         self.accuracy.update(str(stats.accuracy))
@@ -103,7 +153,9 @@ class ValueContainer(Static):
         with AutoVertical():
             yield ValueLabel("WPM", id="wpm_label")
             yield self.wpm
+            yield Delta(id="wpm_delta")
 
         with AutoVertical():
             yield ValueLabel("ACC", id="acc_label")
             yield self.accuracy
+            yield Delta(id="acc_delta")

@@ -1,9 +1,10 @@
 from .header import ResultHeader
 from .result_strip import NextTest, RepeatTest, ResultStrip, next_test, repeat_test
 from .stat_row import StatItem, StatRow
-from .value import Value, ValueContainer, ValueLabel
+from .value import Delta, Value, ValueContainer, ValueLabel
 
 __all__ = [
+    "Delta",
     "NextTest",
     "RepeatTest",
     "ResultHeader",

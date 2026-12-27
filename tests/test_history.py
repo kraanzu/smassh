@@ -35,3 +35,24 @@ def test_a_result_beats_the_best_only_when_it_passed_and_is_higher():
 
 def test_the_first_passing_result_is_a_new_best():
     assert summarize([]).beats_best_wpm(40, failed=False)
+
+
+def test_average_covers_the_last_ten_passing_tests():
+    old = [entry(10, 50)] * 5
+    recent = [entry(60 + 2 * i, 90 + 2 * (i % 2)) for i in range(10)]
+    history = old + recent[:5] + [entry(200, failed=True)] + recent[5:]
+
+    summary = summarize(history)
+
+    assert (summary.avg_wpm, summary.avg_accuracy) == (69, 91)
+
+
+def test_there_is_no_average_without_a_passing_test():
+    summary = summarize([entry(80, failed=True)])
+
+    assert (summary.avg_wpm, summary.avg_accuracy) == (None, None)
+    assert not summary.has_history
+
+
+def test_one_passing_test_is_enough_history_to_compare_with():
+    assert summarize([entry(80)]).has_history

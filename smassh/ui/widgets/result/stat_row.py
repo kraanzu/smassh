@@ -2,10 +2,10 @@ from __future__ import annotations
 
 from typing import ClassVar
 
-from rich.console import RenderableType
 from rich.text import Text
 from textual.app import ComposeResult
 from textual.widget import Widget
+from textual.widgets import Static
 
 from smassh.src.analysis import char_counts, consistency, per_second
 from smassh.src.stats_tracker import StatsTracker
@@ -19,7 +19,7 @@ def format_duration(seconds: float) -> str:
     return f"{minutes}m {seconds:02d}s"
 
 
-class StatItem(Widget):
+class StatItem(Static):
     """
     A small label with its value underneath
     """
@@ -38,16 +38,11 @@ class StatItem(Widget):
     def __init__(self, label: str, help: str, **kwargs) -> None:
         super().__init__(**kwargs)
         self.label = label
-        self.value = "-"
         self.tooltip = help
 
     def set_value(self, value: str) -> None:
-        self.value = value
-        self.refresh(layout=True)
-
-    def render(self) -> RenderableType:
         value_style = self.get_component_rich_style("--value")
-        return Text.assemble(self.label, "\n", (self.value, value_style))
+        self.update(Text.assemble(self.label, "\n", (value, value_style)))
 
 
 class StatRow(Widget):
