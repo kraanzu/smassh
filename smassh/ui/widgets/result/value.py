@@ -8,7 +8,7 @@ from textual.app import ComposeResult
 from textual.widget import Widget
 from textual.widgets import Digits, Static
 
-from smassh.src.parser import data_parser
+from smassh.src.history import HistorySummary
 from smassh.src.stats_tracker import StatsTracker
 
 
@@ -125,9 +125,9 @@ class ValueContainer(Static):
         self.wpm = Value()
         self.accuracy = Value()
 
-    def update_stats(self, stats: StatsTracker, failed: bool) -> None:
-        summary = data_parser.summary()
-
+    def update_stats(
+        self, stats: StatsTracker, failed: bool, summary: HistorySummary
+    ) -> None:
         wpm_label = self.query_one("#wpm_label", expect_type=ValueLabel)
         wpm_label.set_best(summary.beats_best_wpm(stats.wpm, failed))
 

@@ -99,3 +99,21 @@ def error_marks(errors: list[int], width: int) -> str:
             row[_x_pixel(index, len(errors), width * 2) // 2] = ERROR_MARK
 
     return "".join(row)
+
+
+SPARK_BARS = "▁▂▃▄▅▆▇█"
+
+
+def sparkline(values: list[float]) -> str:
+    """
+    One bar per value, scaled from zero to the highest value
+    """
+
+    peak = max(values, default=0)
+    if peak <= 0:
+        return SPARK_BARS[0] * len(values)
+
+    levels = len(SPARK_BARS)
+    return "".join(
+        SPARK_BARS[max(math.ceil(value / peak * levels) - 1, 0)] for value in values
+    )

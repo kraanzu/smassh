@@ -1,4 +1,4 @@
-from smassh.src.chart import axis_max, error_marks, plot
+from smassh.src.chart import axis_max, error_marks, plot, sparkline
 
 
 def chars(grid) -> list[str]:
@@ -53,3 +53,12 @@ def test_axis_max_rounds_the_peak_up_to_a_multiple_of_ten():
 def test_error_marks_line_up_with_the_seconds_they_happened_in():
     # 3 seconds across 3 cells: errors in the first and last second
     assert error_marks([1, 0, 2], width=3) == "× ×"
+
+
+def test_sparkline_scales_bars_from_zero_to_the_highest_value():
+    assert sparkline([0, 25, 50, 100]) == "▁▂▄█"
+
+
+def test_sparkline_of_nothing_is_empty():
+    assert sparkline([]) == ""
+    assert sparkline([0, 0]) == "▁▁"

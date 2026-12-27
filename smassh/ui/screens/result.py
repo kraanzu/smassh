@@ -6,9 +6,11 @@ from textual.app import ComposeResult, events
 from textual.containers import Horizontal, Vertical
 
 from smassh.src.analysis import per_second, word_breakdown
+from smassh.src.parser import data_parser
 from smassh.src.stats_tracker import StatsTracker
 from smassh.ui.widgets import BaseWindow
 from smassh.ui.widgets.result import (
+    RecentTrend,
     ResultHeader,
     ResultStrip,
     StatRow,
@@ -77,6 +79,7 @@ class ResultScreen(BaseWindow):
             yield WpmGraph()
             with ResultDetails():
                 yield WordList()
+                yield RecentTrend()
             yield ResultStrip()
 
     def set_results(
@@ -89,10 +92,12 @@ class ResultScreen(BaseWindow):
         self.stats = stats
         self.shown_at = monotonic()
         self.query_one(ResultHeader).show(failed, reason)
-        self.query_one(ValueContainer).update_stats(stats, failed)
+        summary = data_parser.summary()
+        self.query_one(ValueContainer).update_stats(stats, failed, summary)
         self.query_one(StatRow).update_stats(stats)
         self.query_one(WpmGraph).show(per_second(stats.checkpoints))
         self.query_one(WordList).show(word_breakdown(paragraph, stats.checkpoints))
+        self.query_one(RecentTrend).show(summary, stats.wpm, failed)
 
     async def handle_key(self, event: events.Key) -> bool:
         if monotonic() - self.shown_at < self.KEY_GUARD_SECONDS:

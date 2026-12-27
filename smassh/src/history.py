@@ -31,6 +31,7 @@ class HistorySummary:
     best_accuracy: int | None
     avg_wpm: int | None  # over the last RECENT_TESTS passing tests
     avg_accuracy: int | None
+    recent_wpm: list[int]  # oldest first
 
     @property
     def has_history(self) -> bool:
@@ -59,4 +60,5 @@ def summarize(tests: list[Report]) -> HistorySummary:
         best_accuracy=max((test["accuracy"] for test in tests), default=None),
         avg_wpm=average("wpm"),
         avg_accuracy=average("accuracy"),
+        recent_wpm=[test["wpm"] for test in recent],
     )

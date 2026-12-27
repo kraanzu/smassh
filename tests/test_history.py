@@ -56,3 +56,9 @@ def test_there_is_no_average_without_a_passing_test():
 
 def test_one_passing_test_is_enough_history_to_compare_with():
     assert summarize([entry(80)]).has_history
+
+
+def test_recent_speeds_are_the_last_ten_passing_tests_oldest_first():
+    history = [entry(w) for w in range(1, 13)] + [entry(99, failed=True)]
+
+    assert summarize(history).recent_wpm == [3, 4, 5, 6, 7, 8, 9, 10, 11, 12]

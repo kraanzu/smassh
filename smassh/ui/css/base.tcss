@@ -235,6 +235,23 @@ WordList {
   }
 }
 
+RecentTrend {
+  color: $sub-color;
+
+  .--title,
+  .--past {
+    color: $sub-color;
+  }
+
+  .--now {
+    color: $main-color;
+  }
+
+  .--failed {
+    color: $error-color;
+  }
+}
+
 StatItem {
   color: $sub-color;
 
